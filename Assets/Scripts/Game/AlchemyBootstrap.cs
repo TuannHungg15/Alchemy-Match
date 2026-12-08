@@ -2,9 +2,6 @@ using UnityEngine;
 
 namespace AlchemyMatch.Game
 {
-    /// <summary>
-    /// Tự động khởi tạo toàn bộ hệ thống Alchemy Match 50 Level khi vào Scene.
-    /// </summary>
     public static class AlchemyBootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -12,7 +9,6 @@ namespace AlchemyMatch.Game
         {
             if (AlchemyGameUI.Instance != null) return;
 
-            // Tối ưu độ mượt khung hình & cảm ứng di động (Android / Desktop)
             Application.targetFrameRate = 120;
             QualitySettings.vSyncCount = 0;
             Input.simulateMouseWithTouches = true;

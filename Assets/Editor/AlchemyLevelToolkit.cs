@@ -71,9 +71,6 @@ namespace AlchemyMatch.EditorTools
         public LevelSimRecord[] items = new LevelSimRecord[0];
     }
 
-    // ========================================================================
-    // 1. THAO TÁC BÀN CỜ (VẼ, ĐỐI XỨNG, ĐỔ TRÀN, ĐỔI KÍCH THƯỚC, RẢI NGẪU NHIÊN)
-    // ========================================================================
     public static class LevelBoardUtil
     {
         public static readonly char[] ValidTileChars = { '.', '#', 'I', 'R', 'C', 'B', 'E', 'L' };
@@ -332,9 +329,6 @@ namespace AlchemyMatch.EditorTools
         }
     }
 
-    // ========================================================================
-    // 2. QUẢN LÝ FILE JSON, ĐỒNG BỘ GAME TỨC THÌ & XUẤT BÁO CÁO CSV
-    // ========================================================================
     public static class LevelFileManager
     {
         public const string ResourcesJsonRel = "Assets/Resources/levels.json";
@@ -556,9 +550,6 @@ namespace AlchemyMatch.EditorTools
             return sb.ToString();
         }
 
-        /// <summary>
-        /// Lưu ra file chỉ định VÀ (nếu syncToGame = true) đồng bộ ngay vào cả Resources & StreamingAssets + bộ nhớ game để chơi luôn!
-        /// </summary>
         public static bool SaveAndSync(List<LevelData> levels, string targetPath, bool syncToGame, bool syncToHtmlTool, out string message)
         {
             if (levels == null || levels.Count == 0)
@@ -735,7 +726,6 @@ namespace AlchemyMatch.EditorTools
                         sim != null ? sim.avgMovesLeft.ToString("0.1", CultureInfo.InvariantCulture) : "");
                 }
 
-                // UTF-8 BOM để mở thẳng bằng Microsoft Excel hiển thị chuẩn tiếng Việt
                 File.WriteAllText(full, sb.ToString(), new UTF8Encoding(true));
                 message = "Đã xuất báo cáo CSV chuẩn Excel → " + ToDisplayPath(full);
                 return true;
@@ -748,9 +738,6 @@ namespace AlchemyMatch.EditorTools
         }
     }
 
-    // ========================================================================
-    // 3. BỘ KIỂM TRA LỖI LOGIC BÀN CỜ & GỢI Ý SỬA NHANH 1-CLICK
-    // ========================================================================
     public static class LevelValidator
     {
         public static List<LevelIssue> Validate(LevelData lv)
@@ -839,7 +826,6 @@ namespace AlchemyMatch.EditorTools
             }
             else
             {
-                // Thử khởi tạo MatchEngine trên 3 seed để chắc chắn bàn cờ luôn sinh được nước đi hợp lệ
                 bool anyMovePossible = false;
                 for (int s = 0; s < 3; s++)
                 {
@@ -992,9 +978,6 @@ namespace AlchemyMatch.EditorTools
         }
     }
 
-    // ========================================================================
-    // 4. ĐƯỜNG CONG ĐỘ KHÓ RĂNG CƯA (SAWTOOTH DIFFICULTY CURVE)
-    // ========================================================================
     [Serializable]
     public class PhaseApiCurve
     {
@@ -1030,7 +1013,7 @@ namespace AlchemyMatch.EditorTools
             {
                 LevelData lv = levels[i];
                 int phaseIdx = Mathf.Clamp(i / 10, 0, phases.Length - 1);
-                int posInPhase = i % 10; // 0..9 (9 là màn thứ 10 - Boss)
+                int posInPhase = i % 10;
                 PhaseApiCurve p = phases[phaseIdx];
 
                 float target;
@@ -1041,7 +1024,6 @@ namespace AlchemyMatch.EditorTools
                 }
                 else
                 {
-                    // Nhịp răng cưa: tăng dần từ 0..8, có nhịp thở nhẹ ở màn thứ 6 (posInPhase == 5)
                     float t = posInPhase / 8f;
                     target = Mathf.Lerp(p.startApi, p.preBossApi, t);
                     if (posInPhase == 5) target -= (p.preBossApi - p.startApi) * 0.12f;
@@ -1056,9 +1038,6 @@ namespace AlchemyMatch.EditorTools
         }
     }
 
-    // ========================================================================
-    // 5. BỘ CHẠY BOT MÔ PHỎNG ĐA LUỒNG CHẠY NGẦM (KHÔNG ĐƠ UNITY EDITOR)
-    // ========================================================================
     public class AsyncBotRunner
     {
         volatile bool isRunning;

@@ -1,4 +1,3 @@
-// Alchemy Match - Bot mô phỏng để ước lượng tỉ lệ thắng / độ khó thực tế của level. Viết theo C# 5.
 using System;
 using System.Collections.Generic;
 
@@ -20,7 +19,6 @@ namespace AlchemyMatch.Core
 
     public static class Bot
     {
-        /// <summary>epsilon = xác suất đi ngẫu nhiên (1 = bot ngẫu nhiên, 0 = bot thông minh, ~0.25 = người chơi thường).</summary>
         public static SimResult Play(LevelData lv, int seed, double epsilon)
         {
             MatchEngine e = new MatchEngine(lv, seed);
@@ -29,7 +27,6 @@ namespace AlchemyMatch.Core
             int guard = 0;
             while (e.state == GameState.Playing && guard++ < 400)
             {
-                // Người chơi không đi ngẫu nhiên hoàn toàn sẽ biết dùng Booster miễn phí khi nguy cấp!
                 if (epsilon < 0.9)
                 {
                     if (e.transmuteLeft > 0 && e.MinBombTimer() <= 2) e.UseTransmute();
@@ -43,7 +40,6 @@ namespace AlchemyMatch.Core
                         }
                         if (hx < 0)
                         {
-                            // Đập ngay ô dưới chân Element gần đáy nhất!
                             int bestY = -1;
                             for (int x = 0; x < e.W; x++)
                                 for (int y = 0; y < e.H - 1; y++)

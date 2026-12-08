@@ -11,7 +11,7 @@ namespace AlchemyMatch.Game
     {
         public static List<LevelData> Levels = new List<LevelData>();
         public static string LoadedSource = "";
-        public static bool UnlockAllForReview = true; // Tiện lợi cho giảng viên / sinh viên kiểm tra nhanh cả 50 màn
+        public static bool UnlockAllForReview = true;
 
         public static void LoadLevels(string customFilePath = null)
         {
@@ -83,7 +83,6 @@ namespace AlchemyMatch.Game
 
             if (Levels.Count == 0)
             {
-                // Fallback an toàn nếu file bị xóa nhầm
                 LevelData d = new LevelData();
                 d.id = 1; d.name = "Lò Luyện Sơ Khai"; d.width = 7; d.height = 7;
                 d.layout = new string[] { ".......", ".......", ".......", ".......", ".E.E.E.", ".......", "......." };

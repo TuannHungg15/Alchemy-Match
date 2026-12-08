@@ -3,20 +3,16 @@ using UnityEngine;
 
 namespace AlchemyMatch.Game
 {
-    /// <summary>
-    /// Tạo và lưu đệm toàn bộ Sprite sắc nét cho ngọc nguyên tố, xúc tác giả kim, chướng ngại vật, mạch ma lực và UI.
-    /// Kết hợp ảnh gốc trong AlchemyTheme (cắt khung medallion tròn đều) với họa tiết giả kim vẽ thủ tục chống răng cưa.
-    /// </summary>
     public static class ProceduralSprites
     {
         public static readonly Color[] GemColors = new Color[]
         {
-            new Color(0.18f, 0.78f, 0.36f), // 0 Earth - Lục Bảo Đất
-            new Color(0.18f, 0.56f, 0.96f), // 1 Water - Lam Thủy
-            new Color(0.95f, 0.27f, 0.22f), // 2 Fire  - Hồng Liên Hỏa
-            new Color(0.42f, 0.88f, 0.92f), // 3 Wind  - Thanh Phong
-            new Color(0.98f, 0.80f, 0.18f), // 4 Lightning - Hoàng Lôi
-            new Color(0.68f, 0.32f, 0.95f)  // 5 Void  - Tử Hư Không
+            new Color(0.18f, 0.78f, 0.36f),
+            new Color(0.18f, 0.56f, 0.96f),
+            new Color(0.95f, 0.27f, 0.22f),
+            new Color(0.42f, 0.88f, 0.92f),
+            new Color(0.98f, 0.80f, 0.18f),
+            new Color(0.68f, 0.32f, 0.95f)
         };
 
         static Sprite[] gemSprites;
@@ -116,7 +112,6 @@ namespace AlchemyMatch.Game
             Color gold = new Color(1.0f, 0.84f, 0.30f, 1f);
             Color deepGold = new Color(0.62f, 0.42f, 0.08f, 1f);
 
-            // Nếu ảnh gốc cao hơn rộng (ví dụ ảnh chụp dọc), lấy vùng trung tâm hình vuông
             float uScale = 0.78f, vScale = 0.78f;
             if (readable && src.height > src.width * 1.1f) vScale = 0.78f * ((float)src.width / src.height);
             if (readable && src.width > src.height * 1.1f) uScale = 0.78f * ((float)src.height / src.width);
@@ -153,7 +148,6 @@ namespace AlchemyMatch.Game
                             float u = 0.5f + (dx / (innerR * 2f)) * uScale * 2f;
                             float v = 0.5f + (dy / (innerR * 2f)) * vScale * 2f;
                             col = SampleBilinearSafe(src, u, v);
-                            // Tăng độ tươi nhẹ cho tâm ngọc
                             col = Color.Lerp(col, accent, 0.12f);
                         }
                         else
@@ -161,7 +155,6 @@ namespace AlchemyMatch.Game
                             float g = Mathf.Clamp01(1f - dist / innerR);
                             col = Color.Lerp(accent * 0.45f, Color.Lerp(accent, Color.white, 0.45f), g);
                         }
-                        // Highlight bóng kính góc trên trái
                         float hlDist = Vector2.Distance(new Vector2(dx, dy), new Vector2(-innerR * 0.32f, innerR * 0.34f));
                         if (hlDist < innerR * 0.35f)
                         {
@@ -170,7 +163,6 @@ namespace AlchemyMatch.Game
                         }
                     }
 
-                    // Nếu là Element mục tiêu: vẽ thêm mũi tên vàng nhỏ ở cạnh dưới làm dấu hiệu "Đưa xuống đáy!"
                     if (isElement && dy < -innerR * 0.48f && dy > -outerR * 0.96f && Mathf.Abs(dx) < (dy + outerR * 0.98f) * 0.95f)
                     {
                         col = Color.Lerp(gold, Color.white, 0.45f);
@@ -182,23 +174,22 @@ namespace AlchemyMatch.Game
             return ToSprite(tex, 128f);
         }
 
-        // Mỗi nguyên tố có dáng cắt đá quý hơi khác nhau giúp cả người mù màu cũng phân biệt cực dễ!
         static float GetShapeDist(float dx, float dy, int shapeIdx)
         {
             float ax = Mathf.Abs(dx), ay = Mathf.Abs(dy);
             switch (shapeIdx)
             {
-                case 0: // Earth: Lục bảo vuông bo góc (Emerald cut)
+                case 0:
                     return Mathf.Max(Mathf.Max(ax, ay) * 1.04f, (ax + ay) * 0.78f);
-                case 1: // Water: Tròn giọt nước mềm
+                case 1:
                     return Mathf.Sqrt(dx * dx + dy * dy);
-                case 2: // Fire: Bát giác vát sắc
+                case 2:
                     return Mathf.Max(Mathf.Max(ax, ay) * 1.06f, (ax + ay) * 0.76f);
-                case 3: // Wind: Thoi kim cương bo mềm
+                case 3:
                     return Mathf.Lerp(Mathf.Sqrt(dx * dx + dy * dy), (ax + ay) * 0.82f, 0.55f);
-                case 4: // Lightning: Lục giác năng lượng
+                case 4:
                     return Mathf.Max(ax * 0.92f + ay * 0.52f, ay * 1.04f);
-                default: // Void & Element: Cầu tròn hoàn hảo
+                default:
                     return Mathf.Sqrt(dx * dx + dy * dy);
             }
         }
@@ -264,7 +255,6 @@ namespace AlchemyMatch.Game
                 {
                     float dx = Mathf.Abs(x - 31.5f);
                     float ny = y / 63f;
-                    // Vẽ hình chevron mũi tên xuống ▼
                     float lineY = 0.28f + dx * 0.014f;
                     float d = Mathf.Abs(ny - lineY);
                     float a = (dx < 20f && d < 0.09f) ? Mathf.Clamp01((0.09f - d) / 0.04f) : 0f;
@@ -289,7 +279,6 @@ namespace AlchemyMatch.Game
                     if (d > 1.2f) { tex.SetPixel(x, y, Color.clear); continue; }
                     float bevel = Mathf.Clamp01((-d) / 12f);
                     Color c = Color.Lerp(Color.white, Color.Lerp(c2, c1, (x + y) / 256f), bevel * 0.85f);
-                    // Các đường vân tinh thể băng chéo
                     float facet = Mathf.Abs((dx * 0.7f + dy * 0.7f) % 26f);
                     if (facet < 2.2f || Mathf.Abs(dx - dy * 0.45f) < 2.0f) c = Color.Lerp(c, Color.white, 0.55f);
                     c.a = Mathf.Clamp01(1.2f - d) * 0.94f;
@@ -344,7 +333,6 @@ namespace AlchemyMatch.Game
                     float dx = x - 63.5f, dy = y - 63.5f;
                     if (Mathf.Abs(dx) > 56f || Mathf.Abs(dy) > 56f) { tex.SetPixel(x, y, Color.clear); continue; }
 
-                    // Ổ khóa trung tâm
                     float lockD = SdRoundBox(dx, dy + 4f, 13f, 11f, 4f);
                     if (lockD < 1.2f)
                     {
@@ -354,7 +342,6 @@ namespace AlchemyMatch.Game
                         tex.SetPixel(x, y, lc);
                         continue;
                     }
-                    // Hai dải xích chéo chữ X
                     float d1 = Mathf.Abs(dx - dy);
                     float d2 = Mathf.Abs(dx + dy);
                     float d = Mathf.Min(d1, d2);
@@ -394,7 +381,7 @@ namespace AlchemyMatch.Game
                     }
                     else if (dy > 26f && dy < 44f && Mathf.Abs(dx - (dy - 26f) * 0.4f) < 4.5f)
                     {
-                        tex.SetPixel(x, y, new Color(1f, 0.85f, 0.25f, 1f)); // Ngòi nổ lửa
+                        tex.SetPixel(x, y, new Color(1f, 0.85f, 0.25f, 1f));
                     }
                     else tex.SetPixel(x, y, Color.clear);
                 }
@@ -415,7 +402,6 @@ namespace AlchemyMatch.Game
                     float au = Mathf.Abs(u), av = Mathf.Abs(v);
                     if (au > 58f) { tex.SetPixel(x, y, Color.clear); continue; }
                     float beam = Mathf.Clamp01(1f - av / 11f);
-                    // Đầu mũi tên 2 bên
                     float arrow = (au > 38f && av < (58f - au) * 1.15f) ? 1f : 0f;
                     float a = Mathf.Max(beam * 0.85f, arrow * 0.95f);
                     tex.SetPixel(x, y, new Color(1f, 0.97f, 0.78f, a));
@@ -489,7 +475,6 @@ namespace AlchemyMatch.Game
                     else
                     {
                         c = Color.Lerp(accent * 0.45f, accent, 1f - r / 42f);
-                        // Biểu tượng Bình Chuyển Hóa (vòng xoáy giả kim)
                         if (fallbackKind == 3)
                         {
                             float sw = Mathf.Abs(r - 22f);

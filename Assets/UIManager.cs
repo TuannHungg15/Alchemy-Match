@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.UI; // Thêm dòng này để dùng Slider
+using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
 
@@ -15,11 +15,11 @@ public class UIManager : MonoBehaviour
     public GameObject pausePanel;
     public GameObject winPanel;
     public GameObject losePanel;
-    public GameObject settingsPanel; // Thêm Panel Settings
+    public GameObject settingsPanel;
 
     [Header("Settings Sliders")]
-    public Slider musicSlider; // Thanh trượt Nhạc
-    public Slider sfxSlider;   // Thanh trượt SFX
+    public Slider musicSlider;
+    public Slider sfxSlider;
 
     void Awake()
     {
@@ -28,7 +28,6 @@ public class UIManager : MonoBehaviour
 
     void Start()
     {
-        // Gắn sự kiện thay đổi giá trị của Slider vào AudioManager
         if (musicSlider != null)
         {
             musicSlider.value = AudioManager.Instance.musicSource.volume;
@@ -51,11 +50,9 @@ public class UIManager : MonoBehaviour
     public void ShowWin() { winPanel.SetActive(true); }
     public void ShowLose() { losePanel.SetActive(true); }
 
-    // --- CÁC HÀM GẮN VÀO BUTTON ---
-
     public void Btn_Pause()
     {
-        AudioManager.Instance.PlayClick(); // Thêm tiếng Click
+        AudioManager.Instance.PlayClick();
         pausePanel.SetActive(true);
         GameManager.Instance.TogglePause(true);
     }
@@ -70,13 +67,13 @@ public class UIManager : MonoBehaviour
     public void Btn_Settings()
     {
         AudioManager.Instance.PlayClick();
-        settingsPanel.SetActive(true); // Mở bảng Settings
+        settingsPanel.SetActive(true);
     }
 
     public void Btn_CloseSettings()
     {
         AudioManager.Instance.PlayClick();
-        settingsPanel.SetActive(false); // Đóng bảng Settings
+        settingsPanel.SetActive(false);
     }
 
     public void Btn_Replay()

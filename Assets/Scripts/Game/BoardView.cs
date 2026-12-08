@@ -136,7 +136,6 @@ namespace AlchemyMatch.Game
             float worldW = ortho * 2f * aspect;
             float worldH = ortho * 2f;
 
-            // Dành khoảng trống cho Top HUD (24% trên) và Bottom Booster Bar (17% dưới)
             float usableW = worldW * 0.90f;
             float usableH = worldH * 0.56f;
             cellSize = Mathf.Min(usableW / Engine.W, usableH / (Engine.H + 0.55f));
@@ -157,7 +156,6 @@ namespace AlchemyMatch.Game
             chainSrs = new SpriteRenderer[W, H];
             leylineSrs = new SpriteRenderer[W, H];
 
-            // Khung nền bàn cờ tổng thể
             GameObject backdrop = new GameObject("BoardBackdrop");
             backdrop.transform.SetParent(boardRoot, false);
             backdrop.transform.position = new Vector3(0f, origin.y + (H - 1) * cellSize * 0.5f - cellSize * 0.08f, 0f);
@@ -175,7 +173,6 @@ namespace AlchemyMatch.Game
                     if (c.hole) continue;
                     Vector3 pos = CellWorld(x, y);
 
-                    // Ô nền bàn cờ
                     GameObject tileGo = new GameObject("Tile_" + x + "_" + y);
                     tileGo.transform.SetParent(boardRoot, false);
                     tileGo.transform.position = pos;
@@ -184,7 +181,6 @@ namespace AlchemyMatch.Game
                     tSr.sprite = ProceduralSprites.Tile((x + y) % 2 == 0);
                     tSr.sortingOrder = 0;
 
-                    // Ô Mạch Ma Lực (Leyline Tile)
                     if (c.leyline)
                     {
                         GameObject leyGo = new GameObject("Leyline_" + x + "_" + y);
@@ -197,7 +193,6 @@ namespace AlchemyMatch.Game
                         leylineSrs[x, y] = lSr;
                     }
 
-                    // Cổng Thu Thập ở đáy mỗi cột (ô đáy không bị lỗ chặn)
                     if (y == H - 1 || Engine.cells[x, y + 1].hole)
                     {
                         GameObject pGo = new GameObject("Portal_" + x + "_" + y);
@@ -209,7 +204,6 @@ namespace AlchemyMatch.Game
                         pSr.sortingOrder = 3;
                     }
 
-                    // Lớp Băng / Đá Cứng
                     GameObject blkGo = new GameObject("Block_" + x + "_" + y);
                     blkGo.transform.SetParent(boardRoot, false);
                     blkGo.transform.position = pos;
@@ -218,7 +212,6 @@ namespace AlchemyMatch.Game
                     bSr.sortingOrder = 14;
                     blockSrs[x, y] = bSr;
 
-                    // Lớp Khóa Xích (nằm đè trên ngọc)
                     GameObject chGo = new GameObject("Chain_" + x + "_" + y);
                     chGo.transform.SetParent(boardRoot, false);
                     chGo.transform.position = pos;
@@ -359,7 +352,6 @@ namespace AlchemyMatch.Game
             }
         }
 
-        // ------------------------------------------------------------ Update: hiệu ứng nhịp thở, gợi ý & thao tác vuốt/chạm
         void Update()
         {
             if (Engine == null) return;
@@ -476,7 +468,6 @@ namespace AlchemyMatch.Game
                 idleTimer = 0f;
                 currentHint = null;
 
-                // Chế độ Búa Giả Kim: chạm 1 ô là đập ngay!
                 if (ActiveBooster == BoosterMode.Hammer)
                 {
                     ExecuteHammer(gx, gy);
@@ -490,7 +481,6 @@ namespace AlchemyMatch.Game
                     return;
                 }
 
-                // Nếu đã chọn 1 ô kề bên trước đó -> thực hiện đổi chỗ ngay!
                 if (hasSelection && Mathf.Abs(gx - selX) + Mathf.Abs(gy - selY) == 1)
                 {
                     int ax = selX, ay = selY;
@@ -519,7 +509,7 @@ namespace AlchemyMatch.Game
                     if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
                         tx += (delta.x > 0f) ? 1 : -1;
                     else
-                        ty += (delta.y > 0f) ? -1 : 1; // Vuốt lên (+Y) = giảm chỉ số hàng y!
+                        ty += (delta.y > 0f) ? -1 : 1;
 
                     int ax = selX, ay = selY;
                     hasSelection = false;
@@ -566,7 +556,6 @@ namespace AlchemyMatch.Game
             StartCoroutine(PlayEventsRoutine());
         }
 
-        // ------------------------------------------------------------ Diễn hoạt chuỗi sự kiện mượt mà
         IEnumerator PlayEventsRoutine()
         {
             IsBusy = true;
@@ -697,7 +686,6 @@ namespace AlchemyMatch.Game
                             Vector3 hp = CellWorld(it.x0, it.y0);
                             if (it.aux == 1 || it.aux == 2)
                             {
-                                // Xóa ngọc đang đứng tại ô vừa bị đóng băng / hóa đá
                                 RemoveNodeAtPosition(hp);
                             }
                             RefreshCellBlockers(it.x0, it.y0);
@@ -715,7 +703,6 @@ namespace AlchemyMatch.Game
                 }
             }
 
-            // Đồng bộ cuối cùng với trạng thái chuẩn của Engine để không bao giờ lệch hình ảnh
             HardSyncWithEngine();
             IsBusy = false;
             idleTimer = 0f;
@@ -903,7 +890,6 @@ namespace AlchemyMatch.Game
             if (go != null) Destroy(go);
         }
 
-        // ------------------------------------------------------------ Hiệu ứng hạt nổ, tia ma lực & chữ bay
         void SpawnBurstEffect(Vector3 pos, Color col, int count)
         {
             for (int i = 0; i < count; i++)

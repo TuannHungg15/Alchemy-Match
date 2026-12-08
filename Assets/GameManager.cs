@@ -10,12 +10,12 @@ public class GameManager : MonoBehaviour
     public int moves = 30;
     public int score = 0;
     public int targetScore = 100;
-    public int baseScorePerGem = 5;  // 1 viên = 5 điểm
-    public int bonusScoreCombo = 10; // Cứ dư ra 1 viên trên 3 viên thì + 10 điểm
+    public int baseScorePerGem = 5;
+    public int bonusScoreCombo = 10;
 
     [Header("Swipe Settings")]
     public float swipeThreshold = 0.4f;
-    
+
     private Gem firstGem, secondGem;
     private bool isProcessing = false;
     private bool isGameOver = false;
@@ -30,7 +30,6 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        // Cập nhật giao diện lúc mới vào game
         UIManager.Instance.UpdateUI(moves, score);
     }
 
@@ -38,7 +37,6 @@ public class GameManager : MonoBehaviour
     {
         if (isProcessing || isGameOver || isPaused) return;
 
-        // Logic Kéo / Vuốt (giữ nguyên từ bản trước)
         if (Input.GetMouseButtonDown(0))
         {
             Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
@@ -74,7 +72,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Các hàm tính toán hướng vuốt (giữ nguyên)
     void CalculateSwipe()
     {
         Vector2 direction = touchEndPos - touchStartPos;
@@ -102,7 +99,6 @@ public class GameManager : MonoBehaviour
     {
         isProcessing = true;
 
-        // Hoán đổi
         grid.allGems[firstGem.xIndex, firstGem.yIndex] = secondGem;
         grid.allGems[secondGem.xIndex, secondGem.yIndex] = firstGem;
         int tempX = firstGem.xIndex; int tempY = firstGem.yIndex;
@@ -115,10 +111,9 @@ public class GameManager : MonoBehaviour
         yield return StartCoroutine(secondGem.MoveToPosition(pos2, 0.2f));
         yield return new WaitForSeconds(0.1f);
 
-        // KIỂM TRA ĐIỀU KIỆN
         if (grid.CheckMatches())
         {
-            moves--; // Chỉ trừ lượt khi swap thành công (có ăn điểm)
+            moves--;
             UIManager.Instance.UpdateUI(moves, score);
 
             while (grid.CheckMatches())
@@ -128,11 +123,10 @@ public class GameManager : MonoBehaviour
                 yield return StartCoroutine(grid.RefillBoard());
             }
 
-            CheckWinLoseCondition(); // Kiểm tra kết quả sau khi combo kết thúc
+            CheckWinLoseCondition();
         }
         else 
         {
-            // Nếu không match, trả lại vị trí (Undo) và KHÔNG TRỪ LƯỢT
             grid.allGems[firstGem.xIndex, firstGem.yIndex] = secondGem;
             grid.allGems[secondGem.xIndex, secondGem.yIndex] = firstGem;
             tempX = firstGem.xIndex; tempY = firstGem.yIndex;
@@ -148,10 +142,8 @@ public class GameManager : MonoBehaviour
         isProcessing = false;
     }
 
-    // Tính và cộng điểm
     public void AddScore(int matchedCount)
     {
-        // Điểm cơ bản + Điểm thưởng nếu ăn được > 3 viên
         int calculatedScore = (matchedCount * baseScorePerGem);
         if (matchedCount > 3) 
         {
@@ -162,24 +154,22 @@ public class GameManager : MonoBehaviour
         UIManager.Instance.UpdateUI(moves, score);
     }
 
-    // Kiểm tra Thắng / Thua
     private void CheckWinLoseCondition()
 {
     if (score >= targetScore && !isGameOver)
     {
         isGameOver = true;
-        AudioManager.Instance.PlayWin(); // Tiếng Win
+        AudioManager.Instance.PlayWin();
         UIManager.Instance.ShowWin();
     }
     else if (moves <= 0 && !isGameOver)
     {
         isGameOver = true;
-        AudioManager.Instance.PlayLose(); // Tiếng Lose
+        AudioManager.Instance.PlayLose();
         UIManager.Instance.ShowLose();
     }
 }
 
-    // Lệnh tạm dừng game (Đóng băng thời gian)
     public void TogglePause(bool pauseState)
     {
         isPaused = pauseState;

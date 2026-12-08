@@ -41,20 +41,17 @@ namespace AlchemyMatch.Game
         RectTransform safeRoot;
         Rect lastSafeArea;
 
-        // 3 màn hình chính
         GameObject titleScreen;
         GameObject mapScreen;
         GameObject hudScreen;
 
-        // Các phần tử Map Screen
         RectTransform mapContent;
         Text mapHeaderStats;
         Text mapSourceLabel;
         Text unlockBtnLabel;
-        int currentPhaseFilter = 0; // 0 = Tất cả, 1..5 = Chương 1..5
+        int currentPhaseFilter = 0;
         List<Button> phaseTabBtns = new List<Button>();
 
-        // Các phần tử Gameplay HUD
         Text hudLevelTitle;
         Text hudApiBadge;
         Text hudMovesValue;
@@ -69,7 +66,6 @@ namespace AlchemyMatch.Game
         Text txtHammerCnt, txtSwapCnt, txtTransmuteCnt;
         Image imgHammerBg, imgSwapBg, imgTransmuteBg;
 
-        // Các Popup Modal
         GameObject introModal, pauseModal, winModal, loseModal, settingsModal;
         Text introTitle, introGoal, introMech, introApiInfo;
         Image[] winStarImgs = new Image[3];
@@ -118,8 +114,6 @@ namespace AlchemyMatch.Game
 
             cGo.AddComponent<GraphicRaycaster>();
 
-            // Lưu ý: KHÔNG đặt Image nền toàn màn hình cố định trên ScreenSpaceOverlay Canvas,
-            // vì Camera.main đã xóa nền màu ColBgDeep và cần hiển thị bàn cờ World-Space (BoardView) xuyên qua vùng giữa HudScreen!
             GameObject safeGo = MakeRect(cGo.transform, "SafeAreaRoot", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             safeRoot = safeGo.GetComponent<RectTransform>();
             ApplySafeArea();
@@ -153,7 +147,6 @@ namespace AlchemyMatch.Game
         {
             if (Screen.safeArea != lastSafeArea) ApplySafeArea();
 
-            // Hỗ trợ nút Back vật lý / cử chỉ vuốt Back trên điện thoại Android
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (settingsModal != null && settingsModal.activeSelf) { settingsModal.SetActive(false); return; }
@@ -165,16 +158,13 @@ namespace AlchemyMatch.Game
             }
         }
 
-        // ============================================================ 1. TITLE SCREEN
         void BuildTitleScreen()
         {
             titleScreen = MakeFullPanel(safeRoot, "TitleScreen", ColBgDeep);
 
-            // Vòng hào quang trang trí nền
             Image glow = MakeImage(titleScreen.transform, "Glow", ProceduralSprites.SoftCircle, new Color(0.45f, 0.22f, 0.82f, 0.28f));
             SetRect(glow.rectTransform, new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.65f), Vector2.zero, new Vector2(880f, 880f));
 
-            // Hàng 6 viên ngọc nguyên tố minh họa
             GameObject gemRow = MakeRect(titleScreen.transform, "GemRow", new Vector2(0.5f, 0.76f), new Vector2(0.5f, 0.76f), Vector2.zero, new Vector2(780f, 120f));
             for (int i = 0; i < 6; i++)
             {
@@ -221,12 +211,10 @@ namespace AlchemyMatch.Game
             SetRect(btnQuit.GetComponent<RectTransform>(), new Vector2(0.5f, 0.17f), new Vector2(0.5f, 0.17f), Vector2.zero, new Vector2(420f, 80f));
         }
 
-        // ============================================================ 2. MAP SCREEN (50 LEVELS)
         void BuildMapScreen()
         {
             mapScreen = MakeFullPanel(safeRoot, "MapScreen", ColBgDeep);
 
-            // Header
             Image topBar = MakeImage(mapScreen.transform, "TopBar", ProceduralSprites.RoundedRect, ColCard);
             topBar.type = Image.Type.Sliced;
             SetRect(topBar.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -95f), new Vector2(-36f, 160f));
@@ -244,7 +232,6 @@ namespace AlchemyMatch.Game
             mapHeaderStats = MakeText(topBar.transform, "", 24, ColMuted, FontStyle.Normal);
             SetRect(mapHeaderStats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -36f), new Vector2(960f, 44f));
 
-            // Bộ lọc 5 Chương (Phases)
             GameObject tabRow = MakeRect(mapScreen.transform, "PhaseTabs", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -222f), new Vector2(-36f, 72f));
             HorizontalLayoutGroup hlg = tabRow.AddComponent<HorizontalLayoutGroup>();
             hlg.spacing = 10f;
@@ -266,7 +253,6 @@ namespace AlchemyMatch.Game
                 phaseTabBtns.Add(tb);
             }
 
-            // Vùng cuộn 50 màn chơi
             GameObject scrollObj = MakeRect(mapScreen.transform, "LevelScroll", new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, -65f), new Vector2(-40f, -430f));
             Image scrollBg = scrollObj.AddComponent<Image>();
             scrollBg.sprite = ProceduralSprites.RoundedRect;
@@ -297,7 +283,6 @@ namespace AlchemyMatch.Game
             ContentSizeFitter csf = contentObj.AddComponent<ContentSizeFitter>();
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // Thanh công cụ dưới cùng (Mở khóa test + Nạp lại file levels.json từ Level Designer!)
             Image botBar = MakeImage(mapScreen.transform, "MapBottomBar", ProceduralSprites.RoundedRect, ColCard);
             botBar.type = Image.Type.Sliced;
             SetRect(botBar.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 75f), new Vector2(-36f, 132f));
@@ -399,12 +384,10 @@ namespace AlchemyMatch.Game
             }
         }
 
-        // ============================================================ 3. GAMEPLAY HUD
         void BuildHudScreen()
         {
             hudScreen = MakeRect(safeRoot, "HudScreen", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Top HUD Card
             Image topCard = MakeImage(hudScreen.transform, "TopHud", ProceduralSprites.RoundedRect, ColCard);
             topCard.type = Image.Type.Sliced;
             SetRect(topCard.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -125f), new Vector2(-32f, 220f));
@@ -425,12 +408,10 @@ namespace AlchemyMatch.Game
             });
             SetRect(pauseBtn.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-58f, -52f), new Vector2(80f, 76f));
 
-            // 3 Ô chỉ số lớn: LƯỢT ĐI | NGUYÊN TỐ MỤC TIÊU | ĐIỂM SỐ
             hudMovesValue = MakeStatBox(topCard.transform, "LƯỢT ĐI", new Vector2(0.18f, 0.28f), new Vector2(290f, 102f), ColCyan);
             hudElementsValue = MakeStatBox(topCard.transform, "NGUYÊN TỐ ▼", new Vector2(0.50f, 0.28f), new Vector2(340f, 102f), ColGold);
             hudScoreValue = MakeStatBox(topCard.transform, "ĐIỂM SỐ", new Vector2(0.82f, 0.28f), new Vector2(290f, 102f), ColViolet);
 
-            // Thanh Lò Luyện Giả Kim (Alchemy Cauldron Bar)
             cauldronGroup = MakeRect(hudScreen.transform, "CauldronBar", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -268f), new Vector2(880f, 50f));
             Image cBg = cauldronGroup.AddComponent<Image>();
             cBg.sprite = ProceduralSprites.RoundedRect;
@@ -446,13 +427,11 @@ namespace AlchemyMatch.Game
             cauldronText = MakeText(cauldronGroup.transform, "⚗ LÒ LUYỆN GIẢ KIM: 0 / 30", 21, Color.white, FontStyle.Bold);
             SetRect(cauldronText.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Dải thông báo nhanh (Toast Banner)
             toastBanner = MakeText(hudScreen.transform, "", 26, ColGold, FontStyle.Bold);
             toastBanner.raycastTarget = false;
             SetRect(toastBanner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -322f), new Vector2(960f, 44f));
             toastBanner.gameObject.SetActive(false);
 
-            // Thanh Booster dưới đáy màn hình
             Image botCard = MakeImage(hudScreen.transform, "BottomBoosters", ProceduralSprites.RoundedRect, ColCard);
             botCard.type = Image.Type.Sliced;
             SetRect(botCard.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 118f), new Vector2(-32f, 200f));
@@ -525,10 +504,8 @@ namespace AlchemyMatch.Game
             return btn;
         }
 
-        // ============================================================ 4. MODALS (INTRO, PAUSE, WIN, LOSE, SETTINGS)
         void BuildModals()
         {
-            // Intro / New Mechanic Modal
             introModal = MakeModalBackdrop("IntroModal", new Vector2(860f, 640f), out Transform introBox);
             introTitle = MakeText(introBox, "MÀN 1", 38, ColGold, FontStyle.Bold);
             SetRect(introTitle.rectTransform, new Vector2(0.5f, 0.85f), new Vector2(0.5f, 0.85f), Vector2.zero, new Vector2(780f, 56f));
@@ -552,7 +529,6 @@ namespace AlchemyMatch.Game
             });
             SetRect(btnStartLv.GetComponent<RectTransform>(), new Vector2(0.5f, 0.11f), new Vector2(0.5f, 0.11f), Vector2.zero, new Vector2(460f, 94f));
 
-            // Pause Modal
             pauseModal = MakeModalBackdrop("PauseModal", new Vector2(760f, 680f), out Transform pBox);
             Text pTitle = MakeText(pBox, "TẠM DỪNG", 42, ColGold, FontStyle.Bold);
             SetRect(pTitle.rectTransform, new Vector2(0.5f, 0.86f), new Vector2(0.5f, 0.86f), Vector2.zero, new Vector2(600f, 60f));
@@ -583,7 +559,6 @@ namespace AlchemyMatch.Game
                 ShowMapScreen();
             }).GetComponent<RectTransform>(), new Vector2(0.5f, 0.16f), new Vector2(0.5f, 0.16f), Vector2.zero, new Vector2(520f, 84f));
 
-            // Win Modal
             winModal = MakeModalBackdrop("WinModal", new Vector2(820f, 700f), out Transform wBox);
             Text wTitle = MakeText(wBox, "LUYỆN KIM THÀNH CÔNG!", 42, ColGold, FontStyle.Bold);
             SetRect(wTitle.rectTransform, new Vector2(0.5f, 0.86f), new Vector2(0.5f, 0.86f), Vector2.zero, new Vector2(740f, 64f));
@@ -614,7 +589,6 @@ namespace AlchemyMatch.Game
                 ShowMapScreen();
             }).GetComponent<RectTransform>(), new Vector2(0.5f, 0.10f), new Vector2(0.5f, 0.10f), Vector2.zero, new Vector2(360f, 74f));
 
-            // Lose Modal
             loseModal = MakeModalBackdrop("LoseModal", new Vector2(800f, 580f), out Transform lBox);
             Text lTitle = MakeText(lBox, "PHẢN ỨNG THẤT BẠI!", 42, ColCrimson, FontStyle.Bold);
             SetRect(lTitle.rectTransform, new Vector2(0.5f, 0.83f), new Vector2(0.5f, 0.83f), Vector2.zero, new Vector2(720f, 64f));
@@ -636,7 +610,6 @@ namespace AlchemyMatch.Game
                 ShowMapScreen();
             }).GetComponent<RectTransform>(), new Vector2(0.5f, 0.12f), new Vector2(0.5f, 0.12f), Vector2.zero, new Vector2(360f, 74f));
 
-            // Settings Modal
             settingsModal = MakeModalBackdrop("SettingsModal", new Vector2(760f, 520f), out Transform sBox);
             Text sTitle = MakeText(sBox, "CÀI ĐẶT ÂM THANH", 38, ColGold, FontStyle.Bold);
             SetRect(sTitle.rectTransform, new Vector2(0.5f, 0.84f), new Vector2(0.5f, 0.84f), Vector2.zero, new Vector2(640f, 56f));
@@ -693,7 +666,6 @@ namespace AlchemyMatch.Game
             return s;
         }
 
-        // ============================================================ ĐIỀU HƯỚNG & CẬP NHẬT TRẠNG THÁI
         public void ShowTitleScreen()
         {
             board.gameObject.SetActive(false);
@@ -847,7 +819,6 @@ namespace AlchemyMatch.Game
             toastBanner.gameObject.SetActive(false);
         }
 
-        // ============================================================ UI HELPERS
         GameObject MakeFullPanel(Transform parent, string name, Color col)
         {
             GameObject go = MakeRect(parent, name, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

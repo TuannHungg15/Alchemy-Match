@@ -1,5 +1,3 @@
-// Alchemy Match - dữ liệu level (khớp Docs/LevelFormat.md).
-// Viết theo C# 5 để vừa chạy trong Unity vừa chạy được trong bộ mô phỏng PowerShell.
 using System;
 using System.Collections.Generic;
 
@@ -52,7 +50,6 @@ namespace AlchemyMatch.Core
         public LevelData[] levels = new LevelData[0];
     }
 
-    /// <summary>Kết quả tính Alchemy Pressure Index (API).</summary>
     public class ApiResult
     {
         public int colors, elements, tVal, ice, rock, chain, leylines, initialBombs, bombs, obstacleHp, boardSize, moves;
@@ -65,7 +62,6 @@ namespace AlchemyMatch.Core
         public static readonly string[] ElementNames = { "Earth", "Water", "Fire", "Wind", "Lightning", "Void" };
         public static readonly string[] ElementViNames = { "Đất", "Nước", "Lửa", "Gió", "Sét", "Hư Không" };
 
-        // API = ((C^2 + T_val) * O_factor * L_factor / M) * 12
         public static ApiResult Api(LevelData lv)
         {
             ApiResult r = new ApiResult();
@@ -109,7 +105,6 @@ namespace AlchemyMatch.Core
             return "Nightmare";
         }
 
-        // moves = round((C^2 + T_val) * O * L * 12 / targetAPI)
         public static int SolveMoves(LevelData lv, double targetApi)
         {
             ApiResult r = Api(lv);

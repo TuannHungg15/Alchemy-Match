@@ -6,7 +6,7 @@ public class Gem : MonoBehaviour
     public int xIndex, yIndex, gemType;
     public bool isMatched = false;
     public Sprite[] gemSprites; 
-    
+
     private SpriteRenderer spriteRenderer;
 
     void Awake()
@@ -23,19 +23,17 @@ public class Gem : MonoBehaviour
             spriteRenderer.sprite = gemSprites[type];
     }
 
-    // Hiệu ứng phản hồi khi chạm vào ngọc
     public void SetSelected(bool isSelected)
     {
         if (isSelected) {
-            transform.localScale = Vector3.one * 0.8f; // Thu nhỏ lại
-            spriteRenderer.color = new Color(0.8f, 0.8f, 0.8f); // Tối đi chút
+            transform.localScale = Vector3.one * 0.8f;
+            spriteRenderer.color = new Color(0.8f, 0.8f, 0.8f);
         } else {
-            transform.localScale = Vector3.one; // Bình thường
+            transform.localScale = Vector3.one;
             spriteRenderer.color = Color.white;
         }
     }
 
-    // Di chuyển mượt mà
     public IEnumerator MoveToPosition(Vector2 targetPos, float duration = 0.2f)
     {
         Vector2 startPos = transform.position;

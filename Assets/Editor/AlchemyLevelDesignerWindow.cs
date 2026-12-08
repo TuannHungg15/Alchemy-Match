@@ -11,9 +11,6 @@ namespace AlchemyMatch.EditorTools
 {
     public class AlchemyLevelDesignerWindow : EditorWindow
     {
-        // ====================================================================
-        // BẢNG MÀU STUDIO GIẢ KIM (ĐỒNG BỘ THEME VỚI GAME)
-        // ====================================================================
         static readonly Color ColWinBg      = new Color(0.08f, 0.07f, 0.13f, 1f);
         static readonly Color ColPanelBg    = new Color(0.12f, 0.11f, 0.19f, 1f);
         static readonly Color ColCardBg     = new Color(0.16f, 0.14f, 0.25f, 1f);
@@ -48,9 +45,6 @@ namespace AlchemyMatch.EditorTools
             new BrushDef { ch = 'L', shortName = "Mạch L",    fullName = "Mạch Ma Lực (L)",      hotkeyLabel = "8", color = new Color(0.88f, 0.62f, 0.14f), tooltip = "Nền ô viền vàng: khi có match đi qua ô L, phóng tia phá 1 ô dưới chân Nguyên Tố!" }
         };
 
-        // ====================================================================
-        // DỮ LIỆU & TRẠNG THÁI CỬA SỔ
-        // ====================================================================
         List<LevelData> levels = new List<LevelData>();
         Dictionary<int, LevelSimRecord> simRecords = new Dictionary<int, LevelSimRecord>();
         int selectedIndex = 0;
@@ -59,7 +53,6 @@ namespace AlchemyMatch.EditorTools
         string statusBanner = "Sẵn sàng.";
         double statusTime = 0;
 
-        // Cài đặt tiện ích lưu trong EditorPrefs
         bool syncToGameOnSave = true;
         bool syncToHtmlOnSave = true;
         bool autoSaveBeforePlaytest = true;
@@ -69,12 +62,10 @@ namespace AlchemyMatch.EditorTools
         bool showCornerBadgeInSpriteMode = true;
         bool showBottomChart = true;
 
-        // Bộ lọc danh sách trái
         string searchQuery = "";
-        int phaseFilter = 0; // 0 = Tất cả, 1..5 = Phase 1..5
+        int phaseFilter = 0;
         Vector2 leftListScroll;
 
-        // Bộ cọ vẽ bàn cờ giữa
         char activeBrush = 'I';
         PaintToolMode paintTool = PaintToolMode.Brush;
         SymmetryMode symmetry = SymmetryMode.None;
@@ -83,33 +74,27 @@ namespace AlchemyMatch.EditorTools
         Vector2Int rectDragStart = new Vector2Int(-1, -1);
         Vector2Int hoverCell = new Vector2Int(-1, -1);
 
-        // Rải ngẫu nhiên
-        int scatterBrushIdx = 2; // Mặc định Băng 'I'
+        int scatterBrushIdx = 2;
         int scatterPercent = 15;
 
-        // Nhấp nháy ô lỗi khi click từ tab Kiểm tra
         Vector2Int highlightCell = new Vector2Int(-1, -1);
         double highlightUntil = 0;
 
-        // Cột phải (4 Tab)
-        int rightTab = 0; // 0: Thông số, 1: API & Sawtooth, 2: Bot Sim, 3: Kiểm tra
+        int rightTab = 0;
         Vector2 rightScroll;
         PhaseApiCurve[] sawtoothPhases;
         bool sawtoothMarkBoss = true;
         bool showLayoutTextModal = false;
         string layoutTextBuffer = "";
 
-        // Bot Sim
         readonly AsyncBotRunner botRunner = new AsyncBotRunner();
         int simRunsSingle = 200;
         int simRunsAll = 100;
 
-        // Kiểm tra toàn bộ 50 màn
         List<LevelIssue> cachedCurrentIssues = new List<LevelIssue>();
         List<LevelIssue> allPackIssues = null;
         bool issuesDirty = true;
 
-        // Undo / Redo nội bộ mượt mà (tới 100 bước)
         class UndoSnapshot
         {
             public string json;
@@ -119,14 +104,10 @@ namespace AlchemyMatch.EditorTools
         readonly List<UndoSnapshot> undoStack = new List<UndoSnapshot>();
         readonly List<UndoSnapshot> redoStack = new List<UndoSnapshot>();
 
-        // Texture & Style cache
         static Texture2D whiteTex;
         GUIStyle styleCard, styleHeader, styleBadge, styleCellSymbol, styleCellSub, styleMiniLabel;
         bool stylesReady;
 
-        // ====================================================================
-        // MENU MỞ CỬA SỔ
-        // ====================================================================
         [MenuItem("Alchemy Match/🧪 Công cụ Xếp Level (Level Designer) %#l", false, 0)]
         public static void OpenWindow()
         {
@@ -150,7 +131,6 @@ namespace AlchemyMatch.EditorTools
                 LoadLevelPack(initPath, false);
             }
 
-            // Tự động nạp kèm levels_sim.json nếu có sẵn trong dự án
             if (simRecords.Count == 0)
             {
                 string simPath = LevelFileManager.ToAbsolutePath(LevelFileManager.DefaultSimJsonRel);
@@ -283,9 +263,6 @@ namespace AlchemyMatch.EditorTools
             Repaint();
         }
 
-        // ====================================================================
-        // UNDO / REDO & ĐỒNG BỘ LIVE SYNC
-        // ====================================================================
         void RecordUndo(string actionLabel)
         {
             string snap = LevelFileManager.SerializeLevelsToJson(levels);
@@ -361,9 +338,6 @@ namespace AlchemyMatch.EditorTools
             }
         }
 
-        // ====================================================================
-        // NẠP / LƯU / CHƠI THỬ (PLAYTEST)
-        // ====================================================================
         void LoadLevelPack(string path, bool confirmIfDirty = true)
         {
             if (confirmIfDirty && isDirty)
@@ -507,21 +481,16 @@ namespace AlchemyMatch.EditorTools
                 return;
             }
 
-            // Đang ở Edit Mode -> Lưu gói JSON vào SessionState để nhảy thẳng vào màn khi vừa vào Play Mode!
             string packJson = LevelFileManager.SerializeLevelsToJson(levels);
             SessionState.SetString("AM_EditorPlaytestPackJson", packJson);
             SessionState.SetInt("AM_EditorPlaytestLevelId", lv.id);
             SessionState.SetBool("AM_EditorPlaytestShowIntro", showIntroOnPlaytest);
             SessionState.SetBool("AM_EditorPlaytestActive", true);
 
-            // Bảo đảm đang mở SampleScene nếu cần
             EditorApplication.isPlaying = true;
             SetStatus(string.Format("▶ Đang khởi động Play Mode → Màn {0}: {1}...", lv.id, lv.name));
         }
 
-        // ====================================================================
-        // VÒNG LẶP VẼ GIAO DIỆN CHÍNH (OnGUI)
-        // ====================================================================
         void OnGUI()
         {
             EnsureStyles();
@@ -561,9 +530,6 @@ namespace AlchemyMatch.EditorTools
             EditorGUILayout.EndVertical();
         }
 
-        // ====================================================================
-        // THANH CÔNG CỤ TRÊN CÙNG (TOP COMMAND BAR)
-        // ====================================================================
         void DrawTopCommandBar()
         {
             Rect barRect = EditorGUILayout.BeginHorizontal(GUILayout.Height(38f));
@@ -572,7 +538,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.Space(8f);
 
-            // 1) Nhóm Mở / Chọn nhanh file Level
             if (StyledButton("📂 Mở File...", new Color(0.22f, 0.24f, 0.36f), 96f, 28f, "Mở bất kỳ file .json level nào từ máy tính để chỉnh sửa"))
             {
                 PromptOpenFile();
@@ -585,7 +550,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.Space(6f);
 
-            // 2) Nhóm Lưu & Đồng bộ để Chơi ngay
             string saveLabel = isDirty ? "💾 Lưu & Chơi luôn *" : "💾 Lưu & Chơi luôn";
             Color saveCol = isDirty ? new Color(0.84f, 0.54f, 0.10f) : new Color(0.18f, 0.52f, 0.36f);
             if (StyledButton(saveLabel, saveCol, 146f, 28f, "Lưu vào file hiện tại VÀ đồng bộ ngay vào Game (Resources + StreamingAssets) để chơi được luôn (Ctrl+S)"))
@@ -605,7 +569,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.Space(8f);
 
-            // Undo / Redo
             GUI.enabled = undoStack.Count > 0;
             if (StyledButton("↩", new Color(0.20f, 0.20f, 0.30f), 28f, 28f, "Hoàn tác (Ctrl+Z)")) PerformUndo();
             GUI.enabled = redoStack.Count > 0;
@@ -614,7 +577,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.FlexibleSpace();
 
-            // 3) NÚT CHUYỂN ĐỔI 2 CHẾ ĐỘ HIỂN THỊ (SPRITE GAME <-> KÝ HIỆU)
             bool isSprite = (visualMode == BoardVisualMode.GameSprites);
             string visBtnText = isSprite ? "🎨 Chế độ: Sprite Game" : "🔤 Chế độ: Ký hiệu";
             Color visBtnCol = isSprite ? new Color(0.44f, 0.26f, 0.76f) : new Color(0.18f, 0.48f, 0.72f);
@@ -626,7 +588,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.Space(10f);
 
-            // 4) NHÓM PLAYTEST 1-CLICK & LIVE SYNC
             LevelData cur = CurrentLevel;
             int curId = cur != null ? cur.id : 1;
             string playText = EditorApplication.isPlaying
@@ -838,9 +799,6 @@ namespace AlchemyMatch.EditorTools
             catch { return false; }
         }
 
-        // ====================================================================
-        // CỘT TRÁI: DANH SÁCH LEVEL (TÌM KIẾM, LỌC PHASE, THÊM/XÓA/SẮP XẾP)
-        // ====================================================================
         void DrawLeftLevelListPanel(float panelHeight)
         {
             Rect colRect = EditorGUILayout.BeginVertical(GUILayout.Width(252f), GUILayout.Height(panelHeight));
@@ -853,7 +811,6 @@ namespace AlchemyMatch.EditorTools
             GUILayout.FlexibleSpace();
             EditorGUILayout.EndHorizontal();
 
-            // Ô tìm kiếm
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(6f);
             GUILayout.Label("🔍", GUILayout.Width(18f));
@@ -866,7 +823,6 @@ namespace AlchemyMatch.EditorTools
             GUILayout.Space(6f);
             EditorGUILayout.EndHorizontal();
 
-            // Lọc nhanh theo Phase 1..5
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(6f);
             string[] phaseTabs = { "Tất cả", "P1", "P2", "P3", "P4", "P5" };
@@ -879,7 +835,6 @@ namespace AlchemyMatch.EditorTools
             GUILayout.Space(6f);
             EditorGUILayout.EndHorizontal();
 
-            // Thanh nút Thêm / Nhân đôi / Lên / Xuống / Xóa
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(6f);
             if (StyledMiniButton("➕ Thêm", ColEmerald, 56f, "Thêm level mới vào cuối hoặc sau màn đang chọn")) AddNewLevel();
@@ -892,7 +847,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.Space(4f);
 
-            // Cuộn danh sách level
             leftListScroll = EditorGUILayout.BeginScrollView(leftListScroll);
             string q = (searchQuery ?? "").Trim().ToLowerInvariant();
 
@@ -935,11 +889,9 @@ namespace AlchemyMatch.EditorTools
                 bg = new Color(0.21f, 0.19f, 0.32f, 1f);
 
             DrawSolidRect(rowRect, bg);
-            // Vạch màu độ khó bên trái
             DrawSolidRect(new Rect(rowRect.x, rowRect.y, 4f, rowRect.height), selected ? ColGold : diffCol);
             if (selected) DrawRectBorder(rowRect, ColGold, 1f);
 
-            // Dòng 1: #ID + Tên màn
             string title = string.Format("#{0:00} {1}{2}",
                 lv.id,
                 lv.isBoss ? "👑 " : "",
@@ -952,7 +904,6 @@ namespace AlchemyMatch.EditorTools
             };
             GUI.Label(new Rect(rowRect.x + 10f, rowRect.y + 3f, rowRect.width - 16f, 16f), title, titleSt);
 
-            // Dòng 2: Kích thước, Moves, API & tỉ lệ thắng Casual nếu có
             simRecords.TryGetValue(lv.id, out LevelSimRecord sim);
             string sub = string.Format("{0}×{1} • {2}M • API {3:0.0}", lv.width, lv.height, lv.moves, api.api);
             if (sim != null) sub += string.Format(" • Cas {0:0}%", sim.winCasual * 100f);
@@ -1048,9 +999,6 @@ namespace AlchemyMatch.EditorTools
             SetStatus("🗑 Đã xóa level và đánh lại số thứ tự 1.." + levels.Count);
         }
 
-        // ====================================================================
-        // KHUNG GIỮA: CỌ VẼ, ĐỐI XỨNG & BÀN CỜ TRỰC QUAN 2 CHẾ ĐỘ
-        // ====================================================================
         void DrawCenterBoardPanel(float panelHeight)
         {
             EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.Height(panelHeight));
@@ -1071,7 +1019,6 @@ namespace AlchemyMatch.EditorTools
             DrawPaintToolsAndSizeStrip(lv);
             GUILayout.Space(4f);
 
-            // Vùng vẽ Bàn cờ co giãn tự động ở chính giữa
             Rect canvasArea = GUILayoutUtility.GetRect(200f, 200f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             DrawInteractiveBoardCanvas(canvasArea, lv);
 
@@ -1120,7 +1067,6 @@ namespace AlchemyMatch.EditorTools
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(8f);
 
-            // Công cụ vẽ: Cọ đơn / Chữ nhật / Đổ tràn
             if (StyledMiniButton("✏ Cọ (D)", paintTool == PaintToolMode.Brush ? ColViolet : ColCardBg, 68f, "Vẽ từng ô hoặc kéo chuột liên tục (Chuột phải để tẩy nhanh về '.')"))
                 paintTool = PaintToolMode.Brush;
             if (StyledMiniButton("▭ Khung (R)", paintTool == PaintToolMode.Rect ? ColViolet : ColCardBg, 80f, "Kéo thả để tô cả vùng hình chữ nhật"))
@@ -1130,7 +1076,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.Space(10f);
 
-            // Chế độ đối xứng
             GUILayout.Label("Đối xứng:", EditorStyles.miniLabel, GUILayout.Width(54f));
             string[] symLabels = { "Tắt", "↔ Ngang", "↕ Dọc", "✛ 4 Góc" };
             for (int s = 0; s < 4; s++)
@@ -1149,7 +1094,6 @@ namespace AlchemyMatch.EditorTools
                 GUILayout.Space(8f);
             }
 
-            // Kích thước bàn cờ 4..9
             GUILayout.Label("Cỡ bàn:", EditorStyles.miniLabel, GUILayout.Width(44f));
             int newW = EditorGUILayout.IntPopup(lv.width, new[] { "4", "5", "6", "7", "8", "9" }, new[] { 4, 5, 6, 7, 8, 9 }, GUILayout.Width(38f));
             GUILayout.Label("×", EditorStyles.miniBoldLabel, GUILayout.Width(12f));
@@ -1184,11 +1128,9 @@ namespace AlchemyMatch.EditorTools
             float startY = Mathf.Floor(padArea.y + (padArea.height - boardH) * 0.5f + 6f);
             Rect boardRect = new Rect(startX, startY, boardW, boardH);
 
-            // Khung nền bàn cờ
             DrawSolidRect(new Rect(boardRect.x - 6f, boardRect.y - 6f, boardRect.width + 12f, boardRect.height + 16f), new Color(0.11f, 0.09f, 0.19f, 1f));
             DrawRectBorder(new Rect(boardRect.x - 6f, boardRect.y - 6f, boardRect.width + 12f, boardRect.height + 16f), lv.isBoss ? ColCrimson : ColBorder, lv.isBoss ? 2f : 1f);
 
-            // Chỉ số cột (1..W) và hàng (1..H)
             GUIStyle idxStyle = new GUIStyle(EditorStyles.miniLabel)
             {
                 alignment = TextAnchor.MiddleCenter,
@@ -1200,7 +1142,6 @@ namespace AlchemyMatch.EditorTools
             for (int y = 0; y < H; y++)
                 GUI.Label(new Rect(startX - 20f, startY + y * cellPx, 16f, cellPx), (y + 1).ToString(), idxStyle);
 
-            // Tính thứ tự Element để hiển thị đúng hệ nguyên tố của level
             int elemSeq = 0;
             Event ev = Event.current;
             hoverCell = new Vector2Int(-1, -1);
@@ -1227,7 +1168,6 @@ namespace AlchemyMatch.EditorTools
                     else
                         DrawCellBlueprintMode(cellR, lv, x, y, ch, isBottomPortal);
 
-                    // Hiệu ứng nhấp nháy ô đang bị cảnh báo lỗi khi bấm từ tab Kiểm tra
                     if (highlightCell.x == x && highlightCell.y == y && highlightUntil > EditorApplication.timeSinceStartup)
                     {
                         float pulse = 0.5f + 0.5f * Mathf.Sin((float)EditorApplication.timeSinceStartup * 12f);
@@ -1236,13 +1176,11 @@ namespace AlchemyMatch.EditorTools
                 }
             }
 
-            // Vạch trục đối xứng hỗ trợ căn chỉnh
             if (symmetry == SymmetryMode.Horizontal || symmetry == SymmetryMode.Quad)
                 DrawSolidRect(new Rect(boardRect.center.x - 0.5f, boardRect.y, 1f, boardRect.height), new Color(1f, 0.84f, 0.28f, 0.45f));
             if (symmetry == SymmetryMode.Vertical || symmetry == SymmetryMode.Quad)
                 DrawSolidRect(new Rect(boardRect.x, boardRect.center.y - 0.5f, boardRect.width, 1f), new Color(1f, 0.84f, 0.28f, 0.45f));
 
-            // Khung preview khi đang kéo công cụ Chữ nhật (Rect)
             if (isDraggingBoard && paintTool == PaintToolMode.Rect && rectDragStart.x >= 0 && hoverCell.x >= 0)
             {
                 int minX = Mathf.Min(rectDragStart.x, hoverCell.x);
@@ -1263,13 +1201,11 @@ namespace AlchemyMatch.EditorTools
                 DrawRectBorder(hr, new Color(1f, 1f, 1f, 0.65f), 1.5f);
             }
 
-            // Góc dưới khung vẽ hiển thị tọa độ ô đang trỏ chuột
             string hoverInfo = hoverCell.x >= 0
                 ? string.Format("Ô ({0}, {1}) = '{2}'  |  Chuột trái: Vẽ '{3}'  •  Chuột phải: Tẩy về '.'", hoverCell.x + 1, hoverCell.y + 1, LevelBoardUtil.GetCell(lv, hoverCell.x, hoverCell.y), activeBrush)
                 : string.Format("Màn #{0}: {1} ({2}×{3})  •  Chuột phải lên ô bất kỳ để tẩy nhanh về '.'", lv.id, lv.name, W, H);
             GUI.Label(new Rect(padArea.x + 8f, padArea.yMax - 18f, padArea.width - 16f, 16f), hoverInfo, idxStyle);
 
-            // Xử lý sự kiện chuột vẽ bàn cờ
             HandleBoardMouseEvents(ev, lv, boardRect);
         }
 
@@ -1295,14 +1231,12 @@ namespace AlchemyMatch.EditorTools
                 return;
             }
 
-            // Nền gạch bàn cờ giống hệt BoardView
             Sprite tileSp = ProceduralSprites.Tile((x + y) % 2 == 0);
             if (tileSp != null && tileSp.texture != null)
                 GUI.DrawTexture(r, tileSp.texture, ScaleMode.StretchToFill, true);
             else
                 DrawSolidRect(r, ((x + y) % 2 == 0) ? new Color(0.15f, 0.13f, 0.23f) : new Color(0.11f, 0.10f, 0.18f));
 
-            // Vòng sáng Mạch Ma Lực (Leyline)
             if (ch == 'L')
             {
                 Rect leyR = InsetRect(r, r.width * 0.04f);
@@ -1376,7 +1310,6 @@ namespace AlchemyMatch.EditorTools
                 }
             }
 
-            // Cổng thu thập Nguyên Tố ở đáy cột (giống hệt BoardView trong game)
             if (isBottomPortal && ProceduralSprites.Portal != null && ProceduralSprites.Portal.texture != null)
             {
                 float ph = Mathf.Max(8f, r.height * 0.26f);
@@ -1559,7 +1492,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.FlexibleSpace();
 
-            // Rải ngẫu nhiên vật cản theo %
             GUILayout.Label("🎲 Rải nhanh:", EditorStyles.miniLabel, GUILayout.Width(72f));
             string[] scatterNames = { "# Ô Lỗ", "I Băng", "R Đá", "C Xích", "B Bom", "E Nguyên Tố", "L Mạch" };
             char[] scatterChars   = { '#',      'I',      'R',    'C',      'B',     'E',           'L' };
@@ -1579,9 +1511,6 @@ namespace AlchemyMatch.EditorTools
             EditorGUILayout.EndHorizontal();
         }
 
-        // ====================================================================
-        // CỘT PHẢI: 4 TAB (THÔNG SỐ / API & SAWTOOTH / BOT SIM / KIỂM TRA)
-        // ====================================================================
         void DrawRightInspectorPanel(float panelHeight)
         {
             Rect colRect = EditorGUILayout.BeginVertical(GUILayout.Width(356f), GUILayout.Height(panelHeight));
@@ -1596,7 +1525,6 @@ namespace AlchemyMatch.EditorTools
 
             GUILayout.Space(6f);
 
-            // 4 Tab chuyển đổi
             int errCnt = cachedCurrentIssues != null ? cachedCurrentIssues.Count : 0;
             string checkTabTitle = errCnt > 0 ? string.Format("⚠ Kiểm tra ({0})", errCnt) : "✔ Kiểm tra";
 
@@ -1610,7 +1538,6 @@ namespace AlchemyMatch.EditorTools
             GUILayout.Space(6f);
             EditorGUILayout.EndHorizontal();
 
-            // Tóm tắt nhanh API luôn hiển thị đầu cột phải
             DrawCompactApiHeaderCard(lv);
 
             rightScroll = EditorGUILayout.BeginScrollView(rightScroll);
@@ -1665,9 +1592,6 @@ namespace AlchemyMatch.EditorTools
             }
         }
 
-        // --------------------------------------------------------------------
-        // TAB 1: THÔNG SỐ LEVEL ĐẦY ĐỦ
-        // --------------------------------------------------------------------
         void DrawTabParameters(LevelData lv)
         {
             if (showLayoutTextModal)
@@ -1691,7 +1615,6 @@ namespace AlchemyMatch.EditorTools
                 EndSectionCard();
             }
 
-            // 1. Thông tin cơ bản
             BeginSectionCard("1. Thông tin cơ bản");
             EditorGUI.BeginChangeCheck();
             string nextName = EditorGUILayout.TextField("Tên màn chơi", lv.name);
@@ -1713,7 +1636,6 @@ namespace AlchemyMatch.EditorTools
             }
             EndSectionCard();
 
-            // 2. Nguyên Tố mục tiêu (Elements)
             BeginSectionCard("2. Nguyên Tố mục tiêu (Elements)");
             EditorGUI.BeginChangeCheck();
             int nextTargetEl = EditorGUILayout.IntSlider("Số Nguyên Tố cần thu", lv.targetElements, 1, 20);
@@ -1757,7 +1679,6 @@ namespace AlchemyMatch.EditorTools
             EditorGUILayout.EndHorizontal();
             EndSectionCard();
 
-            // 3. Bom Hẹn Giờ & Lò Luyện Giả Kim
             BeginSectionCard("3. Bom Hẹn Giờ & Lò Luyện Giả Kim");
             EditorGUI.BeginChangeCheck();
             int nextBombTimer = EditorGUILayout.IntSlider("Đếm ngược Bom (lượt)", Mathf.Max(2, lv.bombTimer), 3, 25);
@@ -1779,7 +1700,6 @@ namespace AlchemyMatch.EditorTools
             EditorGUILayout.EndHorizontal();
             EndSectionCard();
 
-            // 4. Booster miễn phí cấp đầu màn
             BeginSectionCard("4. Booster miễn phí đầu màn");
             EditorGUI.BeginChangeCheck();
             int nextHammer = EditorGUILayout.IntSlider("🔨 Búa Giả Kim", lv.hammer, 0, 5);
@@ -1795,7 +1715,6 @@ namespace AlchemyMatch.EditorTools
             }
             EndSectionCard();
 
-            // 5. Kỹ năng Boss quấy rối
             BeginSectionCard("5. Cơ chế Boss quấy rối định kỳ");
             string[] hzValues = { "", "ice", "rock", "chain" };
             string[] hzLabels = { "Không (Tắt)", "Đóng Băng ('ice')", "Hóa Đá ('rock')", "Trói Xích ('chain')" };
@@ -1820,7 +1739,6 @@ namespace AlchemyMatch.EditorTools
             }
             EndSectionCard();
 
-            // 6. Câu hướng dẫn & ghi chú thiết kế
             BeginSectionCard("6. Lời dẫn Intro & Hướng dẫn cơ chế");
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField("Câu mục tiêu (Intro):", styleMiniLabel);
@@ -1849,9 +1767,6 @@ namespace AlchemyMatch.EditorTools
             EndSectionCard();
         }
 
-        // --------------------------------------------------------------------
-        // TAB 2: PHÂN TÍCH CÔNG THỨC API & ĐƯỜNG CONG RĂNG CƯA SAWTOOTH
-        // --------------------------------------------------------------------
         void DrawTabApiAndSawtooth(LevelData lv)
         {
             ApiResult r = Calc.Api(lv);
@@ -1944,9 +1859,6 @@ namespace AlchemyMatch.EditorTools
             EndSectionCard();
         }
 
-        // --------------------------------------------------------------------
-        // TAB 3: CHẠY AI BOT MÔ PHỎNG ĐA LUỒNG (Bot.cs)
-        // --------------------------------------------------------------------
         void DrawTabBotSimulation(LevelData lv)
         {
             BeginSectionCard("🤖 Mô phỏng Tỉ lệ thắng Thực nghiệm (Bot.cs)");
@@ -1987,7 +1899,6 @@ namespace AlchemyMatch.EditorTools
             }
             EndSectionCard();
 
-            // Hiển thị kết quả mô phỏng của màn đang chọn
             BeginSectionCard(string.Format("📊 Kết quả thực nghiệm — Màn #{0}", lv.id));
             if (simRecords.TryGetValue(lv.id, out LevelSimRecord rec))
             {
@@ -2005,7 +1916,6 @@ namespace AlchemyMatch.EditorTools
                 }
                 EditorGUILayout.LabelField(extra, styleMiniLabel);
 
-                // Nhận xét cân bằng tự động + Nút tinh chỉnh nhanh Moves
                 GUILayout.Space(4f);
                 string advice = DiagnoseSimBalance(lv, rec, out Color adviceCol);
                 GUIStyle advStyle = new GUIStyle(styleMiniLabel) { fontStyle = FontStyle.Bold, normal = { textColor = adviceCol } };
@@ -2099,9 +2009,6 @@ namespace AlchemyMatch.EditorTools
             return "Tỉ lệ thắng cân bằng tốt theo chuẩn Match-3!";
         }
 
-        // --------------------------------------------------------------------
-        // TAB 4: KIỂM TRA LỖI LOGIC & SỬA NHANH 1-CLICK
-        // --------------------------------------------------------------------
         void DrawTabValidation(LevelData lv)
         {
             BeginSectionCard(string.Format("🔎 Kiểm tra Màn #{0}: {1}", lv.id, lv.name));
@@ -2199,9 +2106,6 @@ namespace AlchemyMatch.EditorTools
             GUILayout.Space(2f);
         }
 
-        // ====================================================================
-        // NGĂN DƯỚI CÙNG: BIỂU ĐỒ ĐƯỜNG CONG ĐỘ KHÓ SAWTOOTH & WIN-RATE (50 MÀN)
-        // ====================================================================
         void DrawBottomChartDrawer(float height)
         {
             Rect area = EditorGUILayout.BeginVertical(GUILayout.Height(height));
@@ -2268,7 +2172,6 @@ namespace AlchemyMatch.EditorTools
             }
             maxApi = Mathf.Ceil(maxApi / 10f) * 10f;
 
-            // Vạch ngang mức độ khó (35 Tutorial, 55 Normal, 75 Hard, 90 Very Hard)
             float[] bands = { 35f, 55f, 75f, 90f };
             GUIStyle axisSt = new GUIStyle(EditorStyles.miniLabel) { fontSize = 9, alignment = TextAnchor.MiddleRight, normal = { textColor = ColMuted } };
             foreach (float b in bands)
@@ -2279,7 +2182,6 @@ namespace AlchemyMatch.EditorTools
                 GUI.Label(new Rect(plot.x - 34f, y - 7f, 30f, 14f), b.ToString("0"), axisSt);
             }
 
-            // Trục phải % WinRate nếu có dữ liệu Sim
             if (simRecords.Count > 0)
             {
                 GUIStyle rAxis = new GUIStyle(axisSt) { alignment = TextAnchor.MiddleLeft, normal = { textColor = ColCyan } };
@@ -2288,7 +2190,6 @@ namespace AlchemyMatch.EditorTools
                 GUI.Label(new Rect(plot.xMax + 4f, plot.yMax - 10f, 32f, 14f), "0%", rAxis);
             }
 
-            // Vạch chia Phase mỗi 10 màn & Highlight màn đang chọn
             for (int i = 0; i < N; i++)
             {
                 float x = N == 1 ? plot.center.x : Mathf.Lerp(plot.x + 8f, plot.xMax - 8f, (float)i / (N - 1));
@@ -2366,7 +2267,6 @@ namespace AlchemyMatch.EditorTools
                 Handles.EndGUI();
             }
 
-            // Click hoặc kéo chuột trên biểu đồ để nhảy nhanh tới level tương ứng
             if ((Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseDrag) &&
                 Event.current.button == 0 && plot.Contains(Event.current.mousePosition))
             {
@@ -2377,9 +2277,6 @@ namespace AlchemyMatch.EditorTools
             }
         }
 
-        // ====================================================================
-        // PHÍM TẮT BÀN PHÍM & KÉO THẢ FILE JSON TRỰC TIẾP VÀO CỬA SỔ
-        // ====================================================================
         void HandleDragAndDropFiles()
         {
             Event ev = Event.current;
@@ -2444,7 +2341,6 @@ namespace AlchemyMatch.EditorTools
                 return;
             }
 
-            // Không bắt phím đơn khi người dùng đang gõ chữ/số vào ô nhập liệu!
             if (EditorGUIUtility.editingTextField) return;
 
             if (ev.alt && ev.keyCode == KeyCode.UpArrow) { MoveSelectedLevel(-1); ev.Use(); return; }
@@ -2453,7 +2349,6 @@ namespace AlchemyMatch.EditorTools
             if (ev.keyCode == KeyCode.LeftBracket) { SelectLevelIndex(selectedIndex - 1); ev.Use(); return; }
             if (ev.keyCode == KeyCode.RightBracket) { SelectLevelIndex(selectedIndex + 1); ev.Use(); return; }
 
-            // Phím 1..8 chọn nhanh loại cọ
             if (ev.keyCode >= KeyCode.Alpha1 && ev.keyCode <= KeyCode.Alpha8)
             {
                 int idx = ev.keyCode - KeyCode.Alpha1;
@@ -2479,9 +2374,6 @@ namespace AlchemyMatch.EditorTools
             }
         }
 
-        // ====================================================================
-        // HÀM DỰNG UI HELPER SẮC NÉT
-        // ====================================================================
         static Color GetDifficultyColor(double api)
         {
             if (api <= 35.0) return ColEmerald;

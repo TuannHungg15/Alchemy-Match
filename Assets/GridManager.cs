@@ -17,7 +17,6 @@ public class GridManager : MonoBehaviour
 
     void GenerateGrid()
     {
-        // Tính toán độ lệch để căn giữa toàn bộ bảng ngọc vào chính giữa màn hình
         float offsetX = (width - 1) * spacing / 2f;
         float offsetY = (height - 1) * spacing / 2f;
         transform.position = new Vector3(-offsetX, -offsetY, 0);
@@ -30,19 +29,17 @@ public class GridManager : MonoBehaviour
                 GameObject tempGem = Instantiate(gemPrefab, pos, Quaternion.identity, this.transform);
                 tempGem.name = $"Gem_{x}_{y}";
                 Gem gemScript = tempGem.GetComponent<Gem>();
-                
-                int randomType = Random.Range(0, 5); // 5 màu cơ bản
+
+                int randomType = Random.Range(0, 5);
                 gemScript.Setup(x, y, randomType);
                 allGems[x, y] = gemScript;
             }
         }
     }
 
-    // --- LOGIC MATCH-3 CƠ BẢN ---
     public bool CheckMatches()
     {
         bool hasMatch = false;
-        // Quét ngang
         for (int x = 0; x < width - 2; x++) {
             for (int y = 0; y < height; y++) {
                 if (allGems[x,y] != null && allGems[x+1,y] != null && allGems[x+2,y] != null) {
@@ -53,7 +50,6 @@ public class GridManager : MonoBehaviour
                 }
             }
         }
-        // Quét dọc
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height - 2; y++) {
                 if (allGems[x,y] != null && allGems[x,y+1] != null && allGems[x,y+2] != null) {
@@ -69,7 +65,7 @@ public class GridManager : MonoBehaviour
 
     public IEnumerator DestroyMatches()
     {
-        int matchedGemsCount = 0; // Đếm số ngọc bị phá
+        int matchedGemsCount = 0;
 
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
@@ -79,14 +75,13 @@ public class GridManager : MonoBehaviour
                     matchedGemsCount++;
                     if (matchedGemsCount > 0)
                         {
-                            AudioManager.Instance.PlayMatch(); // Phát tiếng nổ ngọc
+                            AudioManager.Instance.PlayMatch();
                             GameManager.Instance.AddScore(matchedGemsCount);
                         }
                 }
             }
         }
 
-        // Báo cho GameManager cộng điểm nếu có ngọc bị phá
         if (matchedGemsCount > 0)
         {
             GameManager.Instance.AddScore(matchedGemsCount);

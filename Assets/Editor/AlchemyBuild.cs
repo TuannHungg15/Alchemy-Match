@@ -30,7 +30,6 @@ public static class AlchemyBuild
         PlayerSettings.productName = "Alchemy Match";
         PlayerSettings.bundleVersion = "2.0";
 
-        // Màn hình dọc chuẩn Mobile trên Android & Desktop
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.allowedAutorotateToPortrait = true;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
@@ -43,7 +42,6 @@ public static class AlchemyBuild
         PlayerSettings.resizableWindow = true;
         PlayerSettings.runInBackground = true;
 
-        // Icon ứng dụng trên màn hình chính Android & Desktop
         Texture2D appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Screenshot 2026-10-08 014533.png");
         if (appIcon == null) appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/unnamed.png");
         if (appIcon != null)
@@ -53,15 +51,15 @@ public static class AlchemyBuild
 
         string[] texPaths = new string[]
         {
-            "Assets/Sprites/Screenshot 2026-10-08 014436.png", // Earth
-            "Assets/Sprites/Screenshot 2026-10-08 014458.png", // Water
-            "Assets/Sprites/Screenshot 2026-10-08 014510.png", // Fire
-            "Assets/Sprites/Screenshot 2026-10-08 014520.png", // Wind
-            "Assets/Sprites/Screenshot 2026-10-08 014539.png", // Lightning
-            "Assets/Sprites/Screenshot 2026-10-08 014533.png", // Void
-            "Assets/Sprites/Screenshot 2026-10-08 031621.png", // Hammer
-            "Assets/Sprites/Screenshot 2026-10-08 031632.png", // Swap
-            "Assets/Sprites/Screenshot 2026-10-08 031930.png"  // Pause
+            "Assets/Sprites/Screenshot 2026-10-08 014436.png",
+            "Assets/Sprites/Screenshot 2026-10-08 014458.png",
+            "Assets/Sprites/Screenshot 2026-10-08 014510.png",
+            "Assets/Sprites/Screenshot 2026-10-08 014520.png",
+            "Assets/Sprites/Screenshot 2026-10-08 014539.png",
+            "Assets/Sprites/Screenshot 2026-10-08 014533.png",
+            "Assets/Sprites/Screenshot 2026-10-08 031621.png",
+            "Assets/Sprites/Screenshot 2026-10-08 031632.png",
+            "Assets/Sprites/Screenshot 2026-10-08 031930.png"
         };
 
         foreach (string p in texPaths)
@@ -102,7 +100,6 @@ public static class AlchemyBuild
 
         EditorUtility.SetDirty(theme);
 
-        // Sửa danh sách Scene trong Build Settings (loại bỏ các scene GemHunterMatch không tồn tại gây lỗi build!)
         EditorBuildSettings.scenes = new EditorBuildSettingsScene[]
         {
             new EditorBuildSettingsScene("Assets/Scenes/SampleScene.unity", true)
@@ -145,7 +142,6 @@ public static class AlchemyBuild
     {
         SetupProject();
 
-        // Luôn trỏ tới bộ SDK / NDK / OpenJDK / Gradle nhúng sẵn của Unity Editor
         EditorPrefs.SetBool("SdkUseEmbedded", true);
         EditorPrefs.SetBool("NdkUseEmbedded", true);
         EditorPrefs.SetBool("JdkUseEmbedded", true);
@@ -155,12 +151,11 @@ public static class AlchemyBuild
         PlayerSettings.Android.bundleVersionCode = 2;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
         PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)35;
-        PlayerSettings.Android.useCustomKeystore = false; // Ký tự động debug keystore chuẩn Android để cài đặt trực tiếp trên mọi máy
+        PlayerSettings.Android.useCustomKeystore = false;
 
-        // Hỗ trợ cả ARM64 (điện thoại đời mới) và ARMv7 (máy cũ / giả lập Android)
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
-        EditorUserBuildSettings.buildAppBundle = false; // Xuất thẳng file .APK cài trực tiếp (không xuất .AAB)
+        EditorUserBuildSettings.buildAppBundle = false;
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
 
         string outApk = Path.GetFullPath("Builds/Android/AlchemyMatch_Android.apk");

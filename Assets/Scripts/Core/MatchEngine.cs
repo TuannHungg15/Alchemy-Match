@@ -1,6 +1,3 @@
-// Alchemy Match - lõi luật chơi (không phụ thuộc Unity). Viết theo C# 5.
-// Engine tính toàn bộ kết quả của một nước đi và trả về danh sách sự kiện (Ev) để lớp hiển thị diễn hoạt.
-// Cùng engine này được bot mô phỏng dùng để ước lượng tỉ lệ thắng thực nghiệm của từng level.
 using System;
 using System.Collections.Generic;
 
@@ -19,20 +16,20 @@ namespace AlchemyMatch.Core
     {
         public int id;
         public PieceKind kind;
-        public int color;          // 0..5, -1 cho Đá Triết Gia (Stone), -2 cho Element
+        public int color;
         public Special special;
-        public int bomb;           // >0: Bom hẹn giờ, giá trị = số lượt còn lại
-        public int elementType;    // chỉ dùng cho Element (0..5)
+        public int bomb;
+        public int elementType;
         public Piece Clone() { return (Piece)MemberwiseClone(); }
     }
 
     public class Cell
     {
         public bool hole;
-        public int ice;            // 1 hit
-        public int rock;           // 2 hit
-        public bool chain;         // xích trên ngọc
-        public bool leyline;       // Ô Mạch Ma Lực (nền ô cộng hưởng giả kim)
+        public int ice;
+        public int rock;
+        public bool chain;
+        public bool leyline;
         public Piece piece;
         public bool Solid { get { return hole || ice > 0 || rock > 0; } }
         public Cell Clone()
@@ -58,8 +55,8 @@ namespace AlchemyMatch.Core
         public Special special;
         public int bomb;
         public int elementType;
-        public int value;   // Block: HP còn lại; BombTick: timer mới; Cauldron: +timer
-        public int aux;     // Block/BossHazard: 1 băng, 2 đá, 3 xích
+        public int value;
+        public int aux;
     }
 
     public class Ev
@@ -86,7 +83,6 @@ namespace AlchemyMatch.Core
         public int cauldron;
         public int lastCascade;
 
-        // thống kê cho bot / báo cáo
         public int statCleared, statBlockHits, statBombsDefused, statSpecialsMade, statShuffles, statCascadesTotal, statLeylines, statCauldrons;
 
         public static int LineFrom = 4, FlaskFrom = 14, StoneFrom = 24;
@@ -127,10 +123,8 @@ namespace AlchemyMatch.Core
             rng = new Random(seed);
         }
 
-        /// <summary>Bản sao sâu (dùng cho bot thử nước đi). Không ghi sự kiện.</summary>
         public MatchEngine Clone(int seed) { return new MatchEngine(this, seed); }
 
-        // ------------------------------------------------------------ khởi tạo
         public int ElementTypeIndex(int k)
         {
             string[] t = level.elementTypes;
@@ -232,7 +226,6 @@ namespace AlchemyMatch.Core
             return n;
         }
 
-        /// <summary>Tổng độ sâu (hàng y) của các Element còn trên bàn - dùng cho heuristic của bot.</summary>
         public int ElementDepthSum()
         {
             int n = 0;
@@ -252,7 +245,6 @@ namespace AlchemyMatch.Core
             return m;
         }
 
-        // ------------------------------------------------------------ tìm match
         bool Matchable(int x, int y)
         {
             if (!In(x, y)) return false;
@@ -353,7 +345,6 @@ namespace AlchemyMatch.Core
             return l >= 3;
         }
 
-        // ------------------------------------------------------------ nước đi hợp lệ
         public bool CanSwapCell(int x, int y)
         {
             if (!In(x, y)) return false;
@@ -396,7 +387,6 @@ namespace AlchemyMatch.Core
             return false;
         }
 
-        // ------------------------------------------------------------ thao tác của người chơi
         public bool TrySwap(int x1, int y1, int x2, int y2)
         {
             if (state != GameState.Playing) return false;
@@ -423,7 +413,6 @@ namespace AlchemyMatch.Core
             HashSet<int> direct = new HashSet<int>();
             int i1 = y1 * W + x1, i2 = y2 * W + x2;
 
-            // Phản ứng cộng hưởng giữa 2 Ngọc Xúc Tác!
             if (a.special != Special.None && b.special != Special.None)
             {
                 ActivateDualCatalyst(a, i2, b, i1, forced, direct);
@@ -454,7 +443,6 @@ namespace AlchemyMatch.Core
         {
             int cx = ib % W, cy = ib / W;
             forced.Add(ia); forced.Add(ib);
-            // Tránh kích hoạt lặp riêng lẻ nếu đã xử lý combo cộng hưởng
             Special sa = a.special, sb = b.special;
             a.special = Special.None; b.special = Special.None;
             score += 120;
@@ -488,7 +476,6 @@ namespace AlchemyMatch.Core
             }
             else if (anyFlask)
             {
-                // Tia + Bình Nổ = quét 3 hàng + 3 cột!
                 for (int d = -1; d <= 1; d++)
                 {
                     for (int x = 0; x < W; x++) AddSafeClear(x, cy + d, forced, direct);
@@ -497,7 +484,6 @@ namespace AlchemyMatch.Core
             }
             else
             {
-                // Tia + Tia = quét chữ thập hàng + cột!
                 for (int x = 0; x < W; x++) AddSafeClear(x, cy, forced, direct);
                 for (int y = 0; y < H; y++) AddSafeClear(cx, y, forced, direct);
             }
@@ -516,7 +502,6 @@ namespace AlchemyMatch.Core
             forced.Add(otherIdx);
         }
 
-        /// <summary>Thuốc Tráo Đổi: đổi 2 ô kề nhau không cần tạo match, không tốn lượt.</summary>
         public bool UseSwapPotion(int x1, int y1, int x2, int y2)
         {
             if (state != GameState.Playing || swapLeft <= 0) return false;
@@ -534,7 +519,6 @@ namespace AlchemyMatch.Core
             return true;
         }
 
-        /// <summary>Búa Giả Kim: phá 1 ô bất kỳ (ngọc / băng / đá / xích / bom). Không tốn lượt.</summary>
         public bool UseHammer(int x, int y)
         {
             if (state != GameState.Playing || hammerLeft <= 0) return false;
@@ -564,7 +548,6 @@ namespace AlchemyMatch.Core
             return true;
         }
 
-        /// <summary>Bình Chuyển Hóa (Transmute Vial): làm mới bàn cờ, +3 lượt cho mọi Bom Hẹn Giờ và nạp nửa Lò Luyện. Không tốn lượt.</summary>
         public bool UseTransmute()
         {
             if (state != GameState.Playing || transmuteLeft <= 0) return false;
@@ -600,7 +583,6 @@ namespace AlchemyMatch.Core
             it.id = p.id; it.kind = p.kind; it.color = p.color; it.special = p.special; it.bomb = p.bomb; it.elementType = p.elementType;
         }
 
-        // ------------------------------------------------------------ xử lý chuỗi phản ứng
         void Resolve(HashSet<int> forced, HashSet<int> forcedDirect, int[] swapCells)
         {
             int cascade = 0;
@@ -625,7 +607,6 @@ namespace AlchemyMatch.Core
                     Creation cr = PlanSpecial(g, swapCells);
                     if (cr != null) creations.Add(cr);
                 }
-                // Kiểm tra Ô Mạch Ma Lực (Leyline Tile): nếu có ô leyline được ghép nổ, bắn tia phá ô dưới chân Element!
                 TriggerLeylines(clearSet, direct, cascade);
 
                 ExpandSpecials(clearSet, direct);
@@ -633,7 +614,6 @@ namespace AlchemyMatch.Core
                 int clearedNow = ApplyClear(clearSet, direct, creations, cascade);
                 Settle(cascade);
 
-                // Tích năng lượng Lò Luyện Giả Kim (Alchemy Cauldron)
                 if (level.cauldronCharge > 0 && clearedNow > 0)
                 {
                     cauldron += clearedNow;
@@ -658,7 +638,6 @@ namespace AlchemyMatch.Core
             }
             if (leySrc < 0) return;
 
-            // Tìm 1 ô ngay dưới chân Element để phóng tia ma lực mở đường rơi
             int targetIdx = FindCellUnderElement(clearSet, direct);
             if (targetIdx < 0) return;
 
@@ -705,7 +684,6 @@ namespace AlchemyMatch.Core
             score += 60;
             Ev ev = new Ev(EvType.Cauldron); ev.cascade = cascade;
 
-            // 1) Nếu có bom nguy hiểm (<= 5 lượt), cộng thêm +2 lượt cứu nguy
             int minB = 99, bx = -1, by = -1;
             for (int x = 0; x < W; x++) for (int y = 0; y < H; y++)
             {
@@ -720,7 +698,6 @@ namespace AlchemyMatch.Core
                 ev.items.Add(bi);
             }
 
-            // 2) Chuyển hóa 1 viên ngọc thường thành Tia Nguyên Tố (ưu tiên cùng cột với Element!)
             List<int> pref = new List<int>(), any = new List<int>();
             bool[] elemCol = new bool[W];
             for (int x = 0; x < W; x++) for (int y = 0; y < H; y++)
@@ -906,7 +883,6 @@ namespace AlchemyMatch.Core
             {
                 bool changed = false;
 
-                // 1) rơi thẳng đứng
                 Ev fall = new Ev(EvType.Fall); fall.cascade = cascade;
                 for (int x = 0; x < W; x++)
                 {
@@ -926,7 +902,6 @@ namespace AlchemyMatch.Core
                 }
                 if (fall.items.Count > 0) Log(fall);
 
-                // 2) thu thập Element chạm đáy
                 Ev col = new Ev(EvType.Collect); col.cascade = cascade;
                 for (int x = 0; x < W; x++)
                     for (int y = 0; y < H; y++)
@@ -940,7 +915,6 @@ namespace AlchemyMatch.Core
                     }
                 if (col.items.Count > 0) Log(col);
 
-                // 3) rơi chéo vào ô bị chặn phía trên
                 Ev diag = new Ev(EvType.Fall); diag.cascade = cascade;
                 for (int y = H - 1; y >= 1; y--)
                 {
@@ -967,7 +941,6 @@ namespace AlchemyMatch.Core
                 }
                 if (diag.items.Count > 0) Log(diag);
 
-                // 4) sinh quân mới ở đỉnh cột (ưu tiên cột giữa 1..W-2 cho Element để tránh kẹt góc biên)
                 List<int> spawners = new List<int>();
                 List<int> innerSpawners = new List<int>();
                 for (int x = 0; x < W; x++)
@@ -1024,7 +997,6 @@ namespace AlchemyMatch.Core
             return false;
         }
 
-        // ------------------------------------------------------------ kết thúc lượt
         void FinishMove(bool tickBombs)
         {
             if (state != GameState.Playing) return;
@@ -1048,7 +1020,6 @@ namespace AlchemyMatch.Core
                 if (tick.items.Count > 0) Log(tick);
                 if (boom) { state = GameState.Lost; loseReason = "bomb"; return; }
 
-                // Bom rơi thêm (mưa bom Lv48 / Boss Lv50)
                 if (level.bombSpawnEvery > 0 && bombsSpawned < level.bombSpawnMax && movesMade % level.bombSpawnEvery == 0)
                 {
                     List<int> cand = new List<int>();
@@ -1070,7 +1041,6 @@ namespace AlchemyMatch.Core
                     }
                 }
 
-                // Cơ chế quấy rối của Boss (Lv20 tạo Băng, Lv30 tạo Đá, Lv40 trói Xích)
                 SpawnBossHazardIfDue();
             }
             if (movesLeft <= 0) { state = GameState.Lost; loseReason = "moves"; return; }
@@ -1095,7 +1065,7 @@ namespace AlchemyMatch.Core
                     Cell c = cells[x, y];
                     if (c.Solid || c.chain || c.piece == null || c.piece.kind != PieceKind.Gem) continue;
                     if (c.piece.special != Special.None || c.piece.bomb > 0) continue;
-                    if ((hz == "ice" || hz == "rock") && elemCol[x]) continue; // tránh chặn cứng cột đang có Element
+                    if ((hz == "ice" || hz == "rock") && elemCol[x]) continue;
                     if (hz == "ice" && !(x == 0 || x == W - 1 || y == 1 || y == H - 2)) continue;
                     if (hz == "rock" && y < H / 2) continue;
                     cand.Add(y * W + x);
@@ -1116,7 +1086,6 @@ namespace AlchemyMatch.Core
             Log(ev);
         }
 
-        // ------------------------------------------------------------ xáo trộn khi hết nước đi
         public void Shuffle()
         {
             List<int> spots = new List<int>();
@@ -1164,7 +1133,6 @@ namespace AlchemyMatch.Core
             Log(sh);
         }
 
-        // ------------------------------------------------------------ kiểm tra & tiện ích
         public int DebugGroupCount() { return FindGroups().Count; }
         public int DebugEmptyCount()
         {
@@ -1182,7 +1150,6 @@ namespace AlchemyMatch.Core
             return 1;
         }
 
-        /// <summary>Gợi ý nước đi tốt nhất cho người chơi khi dừng thao tác vài giây.</summary>
         public Move? Hint()
         {
             List<Move> mv = FindMoves();

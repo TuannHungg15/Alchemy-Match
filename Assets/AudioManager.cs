@@ -17,7 +17,6 @@ public class AudioManager : MonoBehaviour
 
     void Awake()
     {
-        // Giữ AudioManager tồn tại xuyên suốt các màn chơi
         if (Instance == null)
         {
             Instance = this;
@@ -31,16 +30,14 @@ public class AudioManager : MonoBehaviour
 
     void Start()
     {
-        // Phát nhạc nền ngay khi vào game
         if (bgmClip != null)
         {
             musicSource.clip = bgmClip;
-            musicSource.loop = true; // Lặp lại nhạc nền
+            musicSource.loop = true;
             musicSource.Play();
         }
     }
 
-    // Hàm phát hiệu ứng âm thanh (SFX)
     public void PlaySFX(AudioClip clip)
     {
         if (clip != null)
@@ -49,13 +46,11 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // Các hàm gọi nhanh âm thanh
     public void PlayClick() { PlaySFX(clickClip); }
     public void PlayMatch() { PlaySFX(matchClip); }
     public void PlayWin() { PlaySFX(winClip); musicSource.Stop(); }
     public void PlayLose() { PlaySFX(loseClip); musicSource.Stop(); }
 
-    // Các hàm điều chỉnh âm lượng (Dùng cho thanh Slider)
     public void SetMusicVolume(float volume) { musicSource.volume = volume; }
     public void SetSFXVolume(float volume) { sfxSource.volume = volume; }
 }
