@@ -3,7 +3,6 @@
 ![Unity](https://img.shields.io/badge/Unity-6000.4.3f1%20(URP%202D)-black?logo=unity)
 ![Language](https://img.shields.io/badge/Language-C%23-239120?logo=csharp)
 ![Genre](https://img.shields.io/badge/Genre-Puzzle%20Match--3-8A2BE2)
-![Levels](https://img.shields.io/badge/Campaign-50%20Levels%20(Sawtooth%20API)-F5B041)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2064--bit-0078D6?logo=windows)
 
 **Alchemy Match** là tựa game giải đố **Puzzle Match-3** chủ đề **Giả Kim Thuật** được phát triển trên **Unity 6 (Universal Render Pipeline 2D)**. Người chơi vào vai một Nhà Giả Kim điều khiển 6 nguyên tố tự nhiên, kích hoạt các phản ứng xúc tác dây chuyền, vượt qua các tầng phong ấn để thu thập đủ **Nguyên Tố Mục Tiêu** qua chiến dịch **50 màn chơi** được cân bằng độ khó bằng mô hình toán học **Alchemy Pressure Index (API)** và kiểm chứng tự động bằng Bot mô phỏng Monte-Carlo.
