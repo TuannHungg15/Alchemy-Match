@@ -10,7 +10,16 @@
 /[Tt]emp/
 /[Oo]bj/
 /[Bb]uild/
-/[Bb]uilds/
+/[Bb]uilds/*
+!/[Bb]uilds/Windows/
+/[Bb]uilds/Windows/*_DoNotShip/
+!/[Bb]uilds/AlchemyMatch_run.exe
+
+# Exclude reports, submission packages, external HTML/doc tools, and Unity recovery temp
+/Docs/
+/NopBai_*/
+/Tools/
+/[Aa]ssets/_Recovery*
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log
