@@ -66,27 +66,6 @@ Ghép từ 4 viên ngọc cùng màu trở lên để tổng hợp các **Ngọc
 - 🧪 **Thuốc Tráo (`Swap Potion`):** Hoán đổi cưỡng bức 2 viên ngọc kề nhau mà không cần tạo thành bộ 3 hợp lệ.
 - 🔮 **Bình Chuyển Hóa (`Transmute Vial`):** Xáo trộn lại toàn bộ ngọc trên bàn cờ và cộng thêm **`+3` lượt đếm ngược** cho tất cả Bom Hẹn Giờ đang hiện diện.
 
----
-
-## 📈 Thiết Kế 50 Màn Chơi & Công Thức Độ Khó API
-
-Chiến dịch gồm **50 màn chơi** chia thành **5 Chương** theo cấu trúc **Đường cong độ khó Răng Cưa (*Sawtooth Difficulty Curve*)**: độ khó tăng dần qua từng cụm màn, xen kẽ các màn hạ nhiệt (*Breather Levels*) ngay sau màn đỉnh/Boss hoặc khi vừa giới thiệu cơ chế mới.
-
-| Chương | Màn chơi | Chủ đề & Cơ chế mở khóa chính | Dải độ khó API |
-| :---: | :---: | :--- | :---: |
-| **Chương 1** | `Màn 1 – 10` | **Khởi Nguyên Giả Kim:** Làm quen thu thập Nguyên Tố, Ngọc Xúc Tác, Lò Luyện, Mạch Ma Lực & Búa Giả Kim. | `18 – 42` |
-| **Chương 2** | `Màn 11 – 20` | **Tầng Băng Vĩnh Cửu:** Mở khóa chướng ngại **Băng (`I`)**, Thuốc Tráo & Boss Băng Giá (Màn 20). | `34 – 60` |
-| **Chương 3** | `Màn 21 – 30` | **Pháo Đài Đá Cứng:** Mở khóa **Đá Cứng 2 HP (`R`)**, Bình Chuyển Hóa & Boss Hóa Đá (Màn 30). | `45 – 72` |
-| **Chương 4** | `Màn 31 – 40` | **Mê Cung Xiềng Xích:** Mở khóa **Khóa Xích (`C`)** kết hợp Băng/Đá nhiều lớp & Boss Xiềng Xích (Màn 40). | `54 – 84` |
-| **Chương 5** | `Màn 41 – 50` | **Lò Luyện Hư Không:** Mở khóa **Bom Hẹn Giờ (`B`)**, bàn cờ 6 màu nguyên tố & Đại Boss Giả Kim (Màn 50). | `62 – 93` |
-
-### Công thức định lượng Alchemy Pressure Index (API)
-Mỗi màn chơi được định lượng áp lực bằng chỉ số **API** tính trực tiếp trong `AlchemyMatch.Core.Calc`:
-
-$$\text{API} = \frac{(C^2 + 3E) \times \left(1 + \dfrac{N_{\text{ice}} + 2N_{\text{rock}} + N_{\text{chain}}}{W \times H}\right) \times (1 + 0.5 N_{\text{bomb}})}{M} \times 12$$
-
-*Trong đó:* $C$ là số màu ngọc (`4–6`), $E$ là số Nguyên Tố mục tiêu cần thu thập, $W \times H$ là kích thước lưới bàn cờ, $N_{\text{ice}}, N_{\text{rock}}, N_{\text{chain}}, N_{\text{bomb}}$ là mật độ chướng ngại vật & bom, và $M$ là số lượt đi giới hạn.
-- **Phân hạng độ khó:** `Tutorial` ($\le 35$) • `Normal` ($35 - 55$) • `Hard` ($55 - 75$) • `Very Hard` ($75 - 90$) • `Nightmare` ($> 90$).
 
 ---
 
